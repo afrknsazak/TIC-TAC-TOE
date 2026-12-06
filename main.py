@@ -1,6 +1,5 @@
 import random
 import time
-import copy
 
 
 def get_move(mark):
@@ -137,52 +136,6 @@ def select_symbol():
             print("Please select a valid symbol")
 
 
-def area_to_win(table, player, empty_areas, hard_bot=False):
-    for areas in empty_areas:
-        check_table = copy.deepcopy(table)
-        x = "-".join([str(areas[0]+1), str(areas[1]+1)])
-        move(check_table, player, x)
-        if not hard_bot:
-            if check_winner(check_table, player):
-                return x
-            else:
-                check_table = copy.deepcopy(table)
-        else:
-            empty_areas_copy = copy.deepcopy(empty_areas)
-            check_table_copy = copy.deepcopy(check_table)
-            empty_areas_copy.remove(areas)
-            counter = 0
-            for copy_areas in empty_areas_copy:
-                move_copy = "-".join([str(copy_areas[0]+1), str(copy_areas[1]+1)])
-                move(check_table_copy, player, move_copy)
-                if check_winner(check_table_copy, player):
-                    counter += 1
-                    check_table_copy = copy.deepcopy(check_table)
-                else:
-                    check_table_copy = copy.deepcopy(check_table)
-                if counter > 1:
-                    return x
-    return False
-
-
-def easy_bot(table, bot_symbol, player_symbol):
-    empty_areas = [(row, column) for row in range(3) for column in range(3) if table[row][column] == " "]
-    move_bot = random.choice(empty_areas)
-    return f"{move_bot[0]+1}-{move_bot[1]+1}"
-
-
-def normal_bot(table, bot_symbol, player_symbol):
-    empty_areas = [(row, column) for row in range(3) for column in range(3) if table[row][column] == " "]
-    result_o = area_to_win(table, bot_symbol, empty_areas)
-    if result_o:
-        return result_o
-    result_x = area_to_win(table, player_symbol, empty_areas)
-    if result_x:
-        return result_x
-    move_bot = random.choice(empty_areas)
-    return f"{move_bot[0]+1}-{move_bot[1]+1}"
-
-
 def minimax(table, is_maximizing, depth, bot_symbol, player_symbol, max_depth):
     if check_winner(table, bot_symbol):
         return 10-depth
@@ -192,7 +145,7 @@ def minimax(table, is_maximizing, depth, bot_symbol, player_symbol, max_depth):
 
     if check_draw(table):
         return 0
-    if depth > max_depth:
+    if depth == max_depth:
         return 0
     if is_maximizing:
         best_score = float("-inf")
@@ -205,6 +158,7 @@ def minimax(table, is_maximizing, depth, bot_symbol, player_symbol, max_depth):
                     table[row][column] = " "
                     if score > best_score:
                         best_score = score
+
         return best_score
     else:
         best_score = float("inf")
@@ -217,17 +171,19 @@ def minimax(table, is_maximizing, depth, bot_symbol, player_symbol, max_depth):
                     table[row][column] = " "
                     if score < best_score:
                         best_score = score
+
         return best_score
 
 
-def hard_bot(table, bot_symbol, player_symbol):
+def choose_best_move(table, bot_symbol, player_symbol, max_depth):
     best_score = float("-inf")
     best_moves = []
+
     for row in range(3):
         for column in range(3):
             if table[row][column] == " ":
                 table[row][column] = bot_symbol
-                score = minimax(table, False, 1, bot_symbol, player_symbol, 4)
+                score = minimax(table, False, 1, bot_symbol, player_symbol, max_depth)
                 table[row][column] = " "
                 if score > best_score:
                     best_score = score
@@ -237,25 +193,24 @@ def hard_bot(table, bot_symbol, player_symbol):
 
     move_bot = random.choice(best_moves)
     return f"{move_bot[0]}-{move_bot[1]}"
+
+
+def easy_bot(table, bot_symbol, player_symbol):
+    empty_areas = [(row, column) for row in range(3) for column in range(3) if table[row][column] == " "]
+    move_bot = random.choice(empty_areas)
+    return f"{move_bot[0]+1}-{move_bot[1]+1}"
+
+
+def normal_bot(table, bot_symbol, player_symbol):
+    return choose_best_move(table, bot_symbol, player_symbol, 3)
+
+
+def hard_bot(table, bot_symbol, player_symbol):
+    return choose_best_move(table, bot_symbol, player_symbol, 5)
 
 
 def impossible_bot(table, bot_symbol, player_symbol):
-    best_score = float("-inf")
-    best_moves = []
-    for row in range(3):
-        for column in range(3):
-            if table[row][column] == " ":
-                table[row][column] = bot_symbol
-                score = minimax(table, False, 1, bot_symbol, player_symbol, 10)
-                table[row][column] = " "
-                if score > best_score:
-                    best_score = score
-                    best_moves = [(row+1, column+1)]
-                elif score == best_score:
-                    best_moves.append((row+1, column+1))
-
-    move_bot = random.choice(best_moves)
-    return f"{move_bot[0]}-{move_bot[1]}"
+    return choose_best_move(table, bot_symbol, player_symbol, 10)
 
 
 def play_game(scores, mode, bot_symbol=None, player_symbol=None):
