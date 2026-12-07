@@ -37,7 +37,7 @@ def main():
     print(f"{first_function_name}: X, {second_function_name}: O")
     print(f"first player: {first_function_name}, second player: {second_function_name}")
     half = number_of_games//2
-    for i in range(number_of_games):
+    for i in range(number_of_games+1):
         if i < half:
             test_play(scores, 0, first_bot, second_bot)
         elif i == half:
