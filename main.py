@@ -215,30 +215,8 @@ def impossible_bot(table, bot_symbol, player_symbol):
 
 
 def learned_bot(table, bot_symbol, player_symbol):
-    from learning_bot import load_state_keys, table_to_tuple
-
-    state_keys = load_state_keys()
-
-    empty_areas = [(row, column) for row in range(3) for column in range(3) if table[row][column] == " "]
-    state_key = table_to_tuple(table)
-    best_moves = []
-
-    if state_key in state_keys:
-        best_point = float("-inf")
-
-        for (r, c, sym), point in state_keys[state_key].items():
-
-            if sym == bot_symbol and (r, c) in empty_areas:
-                if point > best_point:
-                    best_moves = [(r, c)]
-                    best_point = point
-                elif point == best_point:
-                    best_moves.append((r, c))
-
-        if best_moves:
-            return random.choice(best_moves)
-
-    return random.choice(empty_areas)
+    from learning_bot import test_bot
+    return test_bot(table, bot_symbol)
 
 
 def play_game(scores, mode, bot_symbol=None, player_symbol=None):
