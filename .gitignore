@@ -1,0 +1,4 @@
+deneme.py
+__pycache__/
+*.py[cod]
+state_keys_good_defensive.json

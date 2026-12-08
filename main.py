@@ -2,6 +2,76 @@ import random
 import time
 
 
+def select_first_player(mode):
+    while True:
+        first_player = ""
+        if not mode:
+            first_player = input("Select first player(X OR O):").strip().upper()
+        else:
+            player = input("Select your turn first or second(f-first,s-second)):").strip().lower()
+            if player == "f" or player == "first":
+                first_player = "X"
+            elif player == "s" or player == "second":
+                first_player = "O"
+        if first_player == "X":
+            second_player = "O"
+            return first_player, second_player
+        elif first_player == "O":
+            second_player = "X"
+            return first_player, second_player
+        else:
+            print("Please select a valid player")
+
+
+def select_mode():
+    while True:
+        mode = input("1-two player mode\n2-single player mode:\n").strip()
+        if mode == "1":
+            return False
+        elif mode == "2":
+            while True:
+                difficulty = input("Select a difficulty level\n1-Easy Mod\n2-Normal Mod\n3-Hard Mod:\n4-Impossible Mod\n5-Learned Mod\n").strip()
+                if difficulty == "1":
+                    return "easy_bot"
+                elif difficulty == "2":
+                    return "normal_bot"
+                elif difficulty == "3":
+                    return "hard_bot"
+                elif difficulty == "4":
+                    return "impossible_bot"
+                elif difficulty == "5":
+                    return "learned_bot"
+                else:
+                    print("Please select a level")
+
+        else:
+            print("Please select a mode(1-2)")
+
+
+def select_symbol():
+    while True:
+        player_symbol = input("Select your symbol(X-O):\n").strip().upper()
+        if player_symbol == "X":
+            return "O", "X"
+        elif player_symbol == "O":
+            return "X", "O"
+        else:
+            print("Please select a valid symbol")
+
+
+def again_check():
+    while True:
+        again_check = input("Do you want play again(Yes or No): ").lower()
+        if again_check == "yes" or again_check == "y":
+            return True
+
+        elif again_check == "no" or again_check == "n":
+            return False
+
+        else:
+            print("Please enter yes(y) or no(n)")
+
+
 def get_move(mark):
     try:
         input_mark = mark.strip()
@@ -16,6 +86,27 @@ def get_move(mark):
         return row-1, column-1
     except ValueError:
         return False
+
+
+def move(table, player, input_mark=()):
+    while True:
+        if input_mark == ():
+            input_mark = input(f"Enter the row and column for the area you wish to mark(e.g. 1-2){player}: ")
+            get_move_check = get_move(input_mark)
+        else:
+            get_move_check = input_mark
+
+        if get_move_check:
+            row, column = get_move_check
+            if table[row][column] == " ":
+                table[row][column] = player
+                break
+            else:
+                print("This area is already marked")
+
+        else:
+            print("Please enter a valid area")
+        input_mark = ()
 
 
 def print_table(table):
@@ -46,94 +137,6 @@ def print_score(scores):
     print(f"Player_X: {scores['X']}")
     print(f"Player_O: {scores['O']}")
     print(f"Draw: {scores['draw']}\n")
-
-
-def again_check():
-    while True:
-        again_check = input("Do you want play again(Yes or No): ").lower()
-        if again_check == "yes" or again_check == "y":
-            return True
-
-        elif again_check == "no" or again_check == "n":
-            return False
-
-        else:
-            print("Please enter yes(y) or no(n)")
-
-
-def move(table, player, input_mark=""):
-    while True:
-        if input_mark == "":
-            input_mark = input(f"Enter the row and column for the area you wish to mark(e.g. 1-2){player}: ")
-        else:
-            pass
-        get_move_check = get_move(input_mark)
-        if get_move_check:
-            row, column = get_move_check
-            if table[row][column] == " ":
-                table[row][column] = player
-                break
-            else:
-                print("This area is already marked")
-
-        else:
-            print("Please enter a valid area")
-        input_mark = ""
-
-
-def select_first_player(mode):
-    while True:
-        first_player = ""
-        if not mode:
-            first_player = input("Select first player(X OR O):").strip().upper()
-        else:
-            player = input("Select your turn first or second(f-first,s-second)):").strip().lower()
-            if player == "f" or player == "first":
-                first_player = "X"
-            elif player == "s" or player == "second":
-                first_player = "O"
-        if first_player == "X":
-            second_player = "O"
-            return first_player, second_player
-        elif first_player == "O":
-            second_player = "X"
-            return first_player, second_player
-        else:
-            print("Please select a valid player")
-
-
-def select_mode():
-    while True:
-        mode = input("1-two player mode\n2-single player mode:\n").strip()
-        if mode == "1":
-            return False
-        elif mode == "2":
-            while True:
-                difficulty = input("Select a difficulty level\n1-Easy Mod\n2-Normal Mod\n3-Hard Mod:\n4-Impossible Mod\n").strip()
-                if difficulty == "1":
-                    return "easy_bot"
-                elif difficulty == "2":
-                    return "normal_bot"
-                elif difficulty == "3":
-                    return "hard_bot"
-                elif difficulty == "4":
-                    return "impossible_bot"
-                else:
-                    print("Please select a level")
-
-        else:
-            print("Please select a mode(1-2)")
-
-
-def select_symbol():
-    while True:
-        player_symbol = input("Select your symbol(X-O):\n").strip().upper()
-        if player_symbol == "X":
-            return "O", "X"
-        elif player_symbol == "O":
-            return "X", "O"
-        else:
-            print("Please select a valid symbol")
 
 
 def minimax(table, is_maximizing, depth, bot_symbol, player_symbol, max_depth):
@@ -187,18 +190,16 @@ def choose_best_move(table, bot_symbol, player_symbol, max_depth):
                 table[row][column] = " "
                 if score > best_score:
                     best_score = score
-                    best_moves = [(row+1, column+1)]
+                    best_moves = [(row, column)]
                 elif score == best_score:
-                    best_moves.append((row+1, column+1))
+                    best_moves.append((row, column))
 
-    move_bot = random.choice(best_moves)
-    return f"{move_bot[0]}-{move_bot[1]}"
+    return random.choice(best_moves)
 
 
 def easy_bot(table, bot_symbol, player_symbol):
     empty_areas = [(row, column) for row in range(3) for column in range(3) if table[row][column] == " "]
-    move_bot = random.choice(empty_areas)
-    return f"{move_bot[0]+1}-{move_bot[1]+1}"
+    return random.choice(empty_areas)
 
 
 def normal_bot(table, bot_symbol, player_symbol):
@@ -213,12 +214,17 @@ def impossible_bot(table, bot_symbol, player_symbol):
     return choose_best_move(table, bot_symbol, player_symbol, 10)
 
 
+def learned_bot(table, bot_symbol, player_symbol):
+    from learning_bot import test_bot
+    return test_bot(table, bot_symbol)
+
+
 def play_game(scores, mode, bot_symbol=None, player_symbol=None):
     table = [[" ", " ", " "], [" ", " ", " "], [" ", " ", " "]]
     first_player, second_player = select_first_player(mode)
     counter = 1
     print_table(table)
-    botes = {"easy_bot": easy_bot, "normal_bot": normal_bot, "hard_bot": hard_bot, "impossible_bot": impossible_bot}
+    botes = {"easy_bot": easy_bot, "normal_bot": normal_bot, "hard_bot": hard_bot, "impossible_bot": impossible_bot, "learned_bot": learned_bot}
     while True:
         if counter % 2 == 1:
             player = first_player
